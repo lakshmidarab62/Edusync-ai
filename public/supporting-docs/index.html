@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduSync AI — Supporting Documents (Report Images)</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 20px 64px;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+      .container {
+        max-width: 1020px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #cbd5e1;
+      }
+      h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      p.sub {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #475569;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 24px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      }
+      .card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .card-title {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button, a.btn {
+        appearance: none;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f172a;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button.primary, a.btn.primary {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+      }
+      button:hover, a.btn:hover {
+        filter: brightness(0.95);
+      }
+      img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #ffffff;
+      }
+      @media print {
+        body { background: #ffffff; padding: 0; }
+        header .actions, .card .actions { display: none; }
+        .card { box-shadow: none; break-inside: avoid; border: none; padding: 0; margin-bottom: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>Supporting Documents — Report Images</h1>
+          <p class="sub">Right-click any image and select <strong>Copy image</strong>, or use the Download / Copy buttons below to paste into Word or Google Docs.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" onclick="window.print()">Print / Save as PDF</button>
+          <a class="btn" href="./testing.html">Testing &amp; Demo Docs</a>
+          <a class="btn" href="/">Back to App</a>
+        </div>
+      </header>
+      <div id="list"></div>
+    </div>
+
+    <script>
+      const docs = [
+        { num: 1, title: 'Supporting Document 1: Official Documentation & Resource Sources', file: 'doc-1-official-docs.jpg' },
+        { num: 2, title: 'Supporting Document 2: EduSync AI Integration-Flow Diagram', file: 'doc-2-integration-flow.jpg' },
+        { num: 3, title: 'Supporting Document 3: Masked Configuration (.env.example)', file: 'doc-3-masked-config.jpg' },
+        { num: 4, title: 'Supporting Document 4: Request & Response Example (SSE Stream)', file: 'doc-4-request-response.jpg' },
+        { num: 5, title: 'Supporting Document 5: Execution Log & Integration Verification', file: 'doc-5-execution-log.jpg' },
+        { num: 6, title: 'Supporting Document 6: Dataset Structure & Sample Record', file: 'doc-6-dataset-sample.jpg' },
+        { num: 7, title: 'Supporting Document 7: PDF Data Preprocessing Pipeline', file: 'doc-7-preprocessing-pipeline.jpg' },
+      ];
+
+      async function copyImage(file, btn) {
+        const orig = btn.textContent;
+        try {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.src = './' + file;
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+          });
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1800);
+        } catch {
+          btn.textContent = 'Right-click image → Copy';
+          setTimeout(() => { btn.textContent = orig; }, 2200);
+        }
+      }
+
+      const list = document.getElementById('list');
+      docs.forEach((d) => {
+        const card = document.createElement('section');
+        card.className = 'card';
+
+        const head = document.createElement('div');
+        head.className = 'card-head';
+
+        const title = document.createElement('div');
+        title.className = 'card-title';
+        title.textContent = d.title;
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = 'Copy Image';
+        copyBtn.addEventListener('click', () => copyImage(d.file, copyBtn));
+
+        const dlLink = document.createElement('a');
+        dlLink.className = 'btn primary';
+        dlLink.href = './' + d.file;
+        dlLink.download = d.file;
+        dlLink.textContent = 'Download JPG';
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(dlLink);
+        head.appendChild(title);
+        head.appendChild(actions);
+
+        const img = document.createElement('img');
+        img.src = './' + d.file;
+        img.alt = d.title;
+
+        card.appendChild(head);
+        card.appendChild(img);
+        list.appendChild(card);
+      });
+    </script>
+  </body>
+</html>

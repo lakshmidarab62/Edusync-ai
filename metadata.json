@@ -1,0 +1,8 @@
+{
+  "name": "EduSync AI",
+  "description": "An intelligent learning platform for students combining online AI tutoring with 100% offline PDF study, summarization, quiz generation, flashcards, and performance analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
